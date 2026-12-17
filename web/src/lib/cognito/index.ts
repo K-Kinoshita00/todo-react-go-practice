@@ -2,9 +2,11 @@ import {
   CognitoUserPool,
   CognitoUser,
   AuthenticationDetails,
+  CognitoUserAttribute,
+  type ISignUpResult,
 } from 'amazon-cognito-identity-js'
 
-export const signIn = (username: string, password: string): Promise<string> => {
+export const signIn = (email: string, password: string): Promise<string> => {
   const userPoolId: string = import.meta.env.VITE_COGNITO_USER_POOL_ID ?? ''
   const clientId: string = import.meta.env.VITE_COGNITO_CLIENT_ID ?? ''
   if (userPoolId === '')
@@ -19,12 +21,12 @@ export const signIn = (username: string, password: string): Promise<string> => {
   })
   // 台帳内のどのユーザーかを指す
   const cognitoUser = new CognitoUser({
-    Username: username,
+    Username: email,
     Pool: userPool,
   })
   // そのユーザーである証明情報
   const details = new AuthenticationDetails({
-    Username: username,
+    Username: email,
     Password: password,
   })
   // CognitoUser が details を Cognito に渡して検証
@@ -32,6 +34,75 @@ export const signIn = (username: string, password: string): Promise<string> => {
     cognitoUser.authenticateUser(details, {
       onSuccess: (session) => resolve(session.getIdToken().getJwtToken()),
       onFailure: (err) => reject(err),
+    })
+  })
+}
+
+export const signUp = (
+  email: string,
+  password: string,
+): Promise<ISignUpResult> => {
+  const userPoolId: string = import.meta.env.VITE_COGNITO_USER_POOL_ID ?? ''
+  const clientId: string = import.meta.env.VITE_COGNITO_CLIENT_ID ?? ''
+  if (userPoolId === '')
+    throw new Error('signUp: VITE_COGNITO_USER_POOL_ID is missing')
+  if (clientId === '')
+    throw new Error('signUp: VITE_COGNITO_CLIENT_ID is missing')
+
+  // 接続先の情報をまとめる、このアプリ用のユーザー台帳を指す
+  const userPool = new CognitoUserPool({
+    UserPoolId: userPoolId,
+    ClientId: clientId,
+  })
+
+  const userAttributeList = [
+    new CognitoUserAttribute({
+      Name: 'email',
+      Value: email,
+    }),
+  ]
+
+  return new Promise((resolve, reject) => {
+    userPool.signUp(email, password, userAttributeList, [], (err, result) => {
+      if (err != null) {
+        reject(err)
+        return
+      }
+      if (result == null) {
+        reject(new Error('signUp: result is null'))
+        return
+      }
+      resolve(result)
+    })
+  })
+}
+
+export const confirmSignUp = (email: string, code: string): Promise<void> => {
+  const userPoolId: string = import.meta.env.VITE_COGNITO_USER_POOL_ID ?? ''
+  const clientId: string = import.meta.env.VITE_COGNITO_CLIENT_ID ?? ''
+  if (userPoolId === '')
+    throw new Error('confirmSignUp: VITE_COGNITO_USER_POOL_ID is missing')
+  if (clientId === '')
+    throw new Error('confirmSignUp: VITE_COGNITO_CLIENT_ID is missing')
+
+  // 接続先の情報をまとめる、このアプリ用のユーザー台帳を指す
+  const userPool = new CognitoUserPool({
+    UserPoolId: userPoolId,
+    ClientId: clientId,
+  })
+  // 台帳内のどのユーザーかを指す
+  const cognitoUser = new CognitoUser({
+    Username: email,
+    Pool: userPool,
+  })
+
+  return new Promise((resolve, reject) => {
+    cognitoUser.confirmRegistration(code, false, (err) => {
+      if (err != null) {
+        reject(err)
+        return
+      }
+      resolve()
     })
   })
 }

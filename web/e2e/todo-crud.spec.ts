@@ -10,8 +10,8 @@ test.describe('Todo CRUD', () => {
 
     await test.step('login', async () => {
       await page.goto('/login')
-      await page.getByPlaceholder('email').fill(email)
-      await page.getByPlaceholder('password').fill(password)
+      await page.getByPlaceholder('メールアドレス').fill(email)
+      await page.getByPlaceholder('パスワード').fill(password)
       await page.getByRole('button', { name: 'ログイン' }).click()
       await expect(page).toHaveURL('/')
     })

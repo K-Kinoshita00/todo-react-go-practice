@@ -1,4 +1,4 @@
-import { Box, Button, TextField, Typography } from '@mui/material'
+import { Box, Button, TextField, Typography, Link } from '@mui/material'
 import { useCallback, useState } from 'react'
 import { signIn } from '../../../lib/cognito'
 import { setToken } from '../../../providers/auth'
@@ -24,7 +24,11 @@ const Login = () => {
       const token = await signIn(email, password)
       setToken(token)
       navigate('/')
-    } catch {
+    } catch (err: unknown) {
+      if (err instanceof Error && err.name === 'UserNotConfirmedException') {
+        navigate('/signup', { state: { email } })
+        return
+      }
       setError('メールアドレス もしくは パスワード が異なっています')
     }
   }, [email, password, setError, navigate])
@@ -46,7 +50,7 @@ const Login = () => {
       <Typography variant='h5'>ログイン</Typography>
       <TextField
         type='email'
-        placeholder='email'
+        placeholder='メールアドレス'
         value={email}
         onChange={(e) => {
           setEmail(e.target.value)
@@ -55,13 +59,14 @@ const Login = () => {
       />
       <TextField
         type='password'
-        placeholder='password'
+        placeholder='パスワードを入力'
         value={password}
         onChange={(e) => {
           setPassword(e.target.value)
         }}
         fullWidth
       />
+      <Link href='/signup'>アカウントをお持ちでない方はこちら</Link>
       <Box>
         {error !== '' && <Typography color='error'>{error}</Typography>}
         <Button onClick={handleLogin}>ログイン</Button>

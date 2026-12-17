@@ -6,7 +6,10 @@ type TemplateProps = { children: React.ReactNode }
 
 const Template = ({ children }: TemplateProps) => {
   const location = useLocation()
-  if (location.pathname.replaceAll('/', '') === 'login') {
+  if (
+    location.pathname.replaceAll('/', '') === 'login' ||
+    location.pathname.replaceAll('/', '') === 'signup'
+  ) {
     return children
   }
   return (
