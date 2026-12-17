@@ -8,7 +8,8 @@ const Template = ({ children }: TemplateProps) => {
   const location = useLocation()
   if (
     location.pathname.replaceAll('/', '') === 'login' ||
-    location.pathname.replaceAll('/', '') === 'signup'
+    location.pathname.replaceAll('/', '') === 'signup' ||
+    location.pathname.replaceAll('/', '') === 'forgot-password'
   ) {
     return children
   }

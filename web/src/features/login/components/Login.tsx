@@ -67,6 +67,7 @@ const Login = () => {
         fullWidth
       />
       <Link href='/signup'>アカウントをお持ちでない方はこちら</Link>
+      <Link href='/forgot-password'>パスワードを忘れた方はこちら</Link>
       <Box>
         {error !== '' && <Typography color='error'>{error}</Typography>}
         <Button onClick={handleLogin}>ログイン</Button>
